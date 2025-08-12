@@ -25,9 +25,24 @@ def roll_dice(notation: str, num_rolls: int = 1) -> str:
 Add your own tool here, and then use it through Cursor!
 """
 @mcp.tool()
-def YOUR_TOOL_NAME(query: str) -> str:
-    """YOUR_TOOL_DESCRIPTION"""
-    return "YOUR_TOOL_RESPONSE"
+def summarize_text(text: str, model: str = "gpt-4o-mini") -> str:
+    """Summarize the provided text concisely using OpenAI."""
+    from openai import OpenAI
+
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        return "Missing OPENAI_API_KEY"
+
+    client = OpenAI(api_key=api_key)
+    response = client.chat.completions.create(
+        model=model,
+        messages=[
+            {"role": "system", "content": "You are a concise assistant. Summarize in 3-5 bullet points."},
+            {"role": "user", "content": text},
+        ],
+        temperature=0.2,
+    )
+    return response.choices[0].message.content.strip()
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")
